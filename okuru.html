@@ -154,6 +154,10 @@ textarea{
 
 .big{font-size:clamp(1.8rem, 7vw, 3rem); font-weight:700; line-height:1.3; word-break:break-all; min-height:1.3em; text-wrap:balance}
 .big.wait{color:var(--muted); font-size:1.1rem; font-weight:400}
+a.openlink{display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 20px; border-radius:10px;
+  background:var(--accent); color:var(--accent-fg); font-weight:700; font-size:1.1rem; text-decoration:none; align-self:flex-start}
+a.openlink[hidden]{display:none}
+a.openlink:focus-visible{outline:3px solid var(--tone); outline-offset:2px}
 .meta{font-size:.85rem; color:var(--muted)}
 .meta .ok{color:var(--ok); font-weight:700}
 .meta .ng{color:var(--ng); font-weight:700}
@@ -244,6 +248,7 @@ ol.how{margin:0; padding-left:1.3em; display:flex; flex-direction:column; gap:4p
       <p class="msg" id="recvMsg" role="alert"></p>
       <div class="progress" aria-hidden="true"><i id="prog"></i></div>
       <div class="big wait" id="big" aria-live="assertive">ここに受け取った文字が出ます</div>
+      <a class="openlink" id="openLink" href="#" hidden>このページを開く</a>
       <div class="meta" id="meta"></div>
     </div>
 
@@ -929,6 +934,10 @@ function onRx(type, d) {
     const big = $('big');
     big.classList.remove('wait');
     big.textContent = text;
+    // 受け取ったのがウェブの住所（http:// や https:// で始まる）なら、押して開けるボタンを出す
+    const link = $('openLink');
+    if (d.ok && /^https?:\/\/[^\s]+$/.test(text)) { link.href = text; link.hidden = false; }
+    else { link.hidden = true; link.removeAttribute('href'); }
     $('meta').innerHTML = (d.ok ? '<span class="ok">検査OK</span>' : '<span class="ng">検査が合いません（一部が壊れているかもしれません）</span>')
       + '　' + d.band.name + '　速さ：' + d.speed.name + '　はっきり度：' + Math.round(d.quality * 100) + '%';
     setStatus(d.ok ? 'ok' : 'ng', d.ok ? '受け取りました' : '壊れている可能性');
